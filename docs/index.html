@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print-Shop File Rescue</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#faf6ef;--card:#fff;--line:#e5dac8;--text:#2a2118;--soft:#6b5d4b;--amber:#f5a524;--bar:#d98a0b;
+--high:#a82a1c;--mid:#875000;--low:#23693a;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#14110d;--card:#1f1a14;--line:#3a3126;--text:#f5ede1;--soft:#b9a992;--bar:#f5a524;
+--high:#ff9583;--mid:#f8c063;--low:#7fd49a}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;padding-bottom:88px}
+header,main{max-width:680px;margin:auto;padding:0 16px}
+header{padding-top:20px}h1{font-size:22px;margin:0;line-height:1.3}h2{font-size:18px;margin:24px 0 10px}h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px}.soft{color:var(--soft);font-size:14px}
+button,select,input,a.btn{font:inherit;color:inherit;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 14px}
+button,a.btn{cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.main{background:var(--amber);border-color:var(--amber);color:#2a1a00}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.types button{text-transform:uppercase;min-height:60px}
+[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#2a1a00}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.say{font-size:19px;font-weight:600;line-height:1.45;margin:4px 0 14px}
+.risk{font-size:20px;font-weight:700}.HIGH{color:var(--high)}.MEDIUM{color:var(--mid)}.LOW{color:var(--low)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+label{display:block;font-weight:600;margin:14px 0 4px}label+select,label+input{width:100%}
+.track{height:12px;border-radius:6px;background:var(--line);margin:4px 0 14px}.track div{height:100%;border-radius:6px;background:var(--bar)}
+.pair{display:flex;justify-content:space-between;gap:12px}
+ul{list-style:none;padding:0;margin:0}li{padding:8px 0;border-top:1px solid var(--line)}li:first-child{border:0}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:8px max(16px,calc(50% - 324px)) calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px}
+nav button{flex:1;padding:8px 4px;border-color:transparent}
+#clock{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;width:max-content;max-width:90vw}
+.error{color:var(--high);font-weight:600}
+</style>
+</head>
+<body>
+<header><h1>Print-Shop File Rescue</h1><p class="soft">Negi General Store, Dayalpur</p><p class="soft"><strong>Demo data:</strong> these numbers are not verified.</p></header>
+<main>
+<section id="check">
+  <h2>Which file came in?</h2>
+  <div class="types" id="types"></div>
+  <label for="channel">How was it sent?</label>
+  <select id="channel"></select>
+  <div class="card" id="result" aria-live="polite"></div>
+</section>
+<section id="replies" hidden><h2>Messages for customers</h2><div id="replyList"></div></section>
+<section id="record" hidden>
+  <h2>Record a file</h2>
+  <p class="soft">Start the timer when the problem starts. Do not write names, phone numbers or document details.</p>
+  <div class="card"><div class="pair"><span id="clock">0:00</span><button type="button" class="main" id="timer">Start timer</button></div></div>
+  <form id="form">
+    <label for="f_type">File type</label><input id="f_type" name="file_type" list="typeList" required maxlength="10" autocomplete="off" placeholder="pdf"><datalist id="typeList"></datalist>
+    <label for="f_channel">How was it sent?</label><select id="f_channel" name="channel"></select>
+    <label for="f_issue">Problem</label><select id="f_issue" name="issue"></select>
+    <label for="f_min">Minutes to fix (leave blank if unknown)</label><input id="f_min" name="fix_minutes" inputmode="decimal" autocomplete="off">
+    <label for="f_fix">How was it fixed?</label><input id="f_fix" name="how_fixed" maxlength="100" autocomplete="off">
+    <label for="f_how">Who saw it?</label><select id="f_how" name="how_recorded"></select>
+    <label for="f_note">Where were you, or what was happening?</label><input id="f_note" name="note" maxlength="150" autocomplete="off">
+    <p class="error" id="formError" role="alert"></p>
+    <button class="main" style="width:100%">Save to data.csv</button>
+  </form>
+</section>
+<section id="report" hidden><div id="reportBody"></div></section>
+</main>
+<nav aria-label="Sections"></nav>
+<div id="toast" role="status" hidden></div>
+<script id="data" type="application/json">{"used": 23, "min_rows": 3, "lost": [{"type": "pdf", "issue": "password", "minutes": 15.5, "files": 4, "unknown": 0}, {"type": "docx", "issue": "layout_moved", "minutes": 9.0, "files": 3, "unknown": 1}, {"type": "jpg", "issue": "blurry", "minutes": 5.0, "files": 2, "unknown": 0}, {"type": "heic", "issue": "wont_open", "minutes": 4.5, "files": 1, "unknown": 0}, {"type": "webp", "issue": "wont_open", "minutes": 3.0, "files": 1, "unknown": 0}, {"type": "png", "issue": "other", "minutes": 2.5, "files": 1, "unknown": 0}], "channels": [{"channel": "whatsapp_document", "files": 13, "problems": 6, "minutes": 20.5}, {"channel": "whatsapp_photo", "files": 6, "problems": 5, "minutes": 15.0}, {"channel": "pen_drive", "files": 3, "problems": 1, "minutes": 4.0}, {"channel": "other", "files": 1, "problems": 0, "minutes": 0}], "types": ["docx", "heic", "jpg", "pdf", "png", "webp"], "issues": ["none", "password", "layout_moved", "blurry", "wont_open", "other"], "recorded": ["seen", "operator_told"], "counts": {"seen": 2, "operator_told": 21}, "checks": {"docx|": {"risk": "HIGH", "files": 4, "problems": 3, "average": 4.5, "timed": 2, "issue": "layout_moved", "issue_count": 3, "fix": "no repeated fix; fastest was: exported to PDF before print (4.0 min)", "action": "Word file ko PDF banakar bhejiye."}, "docx|whatsapp_document": {"risk": "not enough data", "files": 2, "problems": 2, "average": 5.0, "timed": 1, "issue": null, "issue_count": 0, "fix": null, "action": "Word file ko PDF banakar bhejiye."}, "docx|whatsapp_photo": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "Word file ko PDF banakar bhejiye."}, "docx|pen_drive": {"risk": "not enough data", "files": 2, "problems": 1, "average": 4.0, "timed": 1, "issue": null, "issue_count": 0, "fix": null, "action": "Word file ko PDF banakar bhejiye."}, "docx|other": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "Word file ko PDF banakar bhejiye."}, "heic|": {"risk": "not enough data", "files": 1, "problems": 1, "average": 4.5, "timed": 1, "issue": null, "issue_count": 0, "fix": null, "action": "iPhone photo ko JPG banakar bhejiye, ya HD photo ki tarah."}, "heic|whatsapp_document": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "iPhone photo ko JPG banakar bhejiye, ya HD photo ki tarah."}, "heic|whatsapp_photo": {"risk": "not enough data", "files": 1, "problems": 1, "average": 4.5, "timed": 1, "issue": null, "issue_count": 0, "fix": null, "action": "iPhone photo ko JPG banakar bhejiye, ya HD photo ki tarah."}, "heic|pen_drive": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "iPhone photo ko JPG banakar bhejiye, ya HD photo ki tarah."}, "heic|other": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "iPhone photo ko JPG banakar bhejiye, ya HD photo ki tarah."}, "jpg|": {"risk": "HIGH", "files": 3, "problems": 2, "average": 2.5, "timed": 2, "issue": "blurry", "issue_count": 2, "fix": "no repeated fix; fastest was: asked customer to retake photo (2.0 min)", "action": "Photo ko Document ki tarah bhejiye. iPhone ho to HD photo bhejiye."}, "jpg|whatsapp_document": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "Photo ko Document ki tarah bhejiye. iPhone ho to HD photo bhejiye."}, "jpg|whatsapp_photo": {"risk": "HIGH", "files": 3, "problems": 2, "average": 2.5, "timed": 2, "issue": "blurry", "issue_count": 2, "fix": "no repeated fix; fastest was: asked customer to retake photo (2.0 min)", "action": "Photo ko Document ki tarah bhejiye. iPhone ho to HD photo bhejiye."}, "jpg|pen_drive": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "Photo ko Document ki tarah bhejiye. iPhone ho to HD photo bhejiye."}, "jpg|other": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "Photo ko Document ki tarah bhejiye. iPhone ho to HD photo bhejiye."}, "pdf|": {"risk": "MEDIUM", "files": 13, "problems": 4, "average": 3.875, "timed": 4, "issue": "password", "issue_count": 4, "fix": "no repeated fix; fastest was: unlocked and saved new PDF (3.0 min)", "action": "PDF ka lock hata kar bhejiye. Password chat mein mat bhejiye."}, "pdf|whatsapp_document": {"risk": "MEDIUM", "files": 11, "problems": 4, "average": 3.875, "timed": 4, "issue": "password", "issue_count": 4, "fix": "no repeated fix; fastest was: unlocked and saved new PDF (3.0 min)", "action": "PDF ka lock hata kar bhejiye. Password chat mein mat bhejiye."}, "pdf|whatsapp_photo": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "PDF ka lock hata kar bhejiye. Password chat mein mat bhejiye."}, "pdf|pen_drive": {"risk": "not enough data", "files": 1, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "PDF ka lock hata kar bhejiye. Password chat mein mat bhejiye."}, "pdf|other": {"risk": "not enough data", "files": 1, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "PDF ka lock hata kar bhejiye. Password chat mein mat bhejiye."}, "png|": {"risk": "not enough data", "files": 1, "problems": 1, "average": 2.5, "timed": 1, "issue": null, "issue_count": 0, "fix": null, "action": "Screenshot ke kaale border crop karke bhejiye."}, "png|whatsapp_document": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "Screenshot ke kaale border crop karke bhejiye."}, "png|whatsapp_photo": {"risk": "not enough data", "files": 1, "problems": 1, "average": 2.5, "timed": 1, "issue": null, "issue_count": 0, "fix": null, "action": "Screenshot ke kaale border crop karke bhejiye."}, "png|pen_drive": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "Screenshot ke kaale border crop karke bhejiye."}, "png|other": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "Screenshot ke kaale border crop karke bhejiye."}, "webp|": {"risk": "not enough data", "files": 1, "problems": 1, "average": 3.0, "timed": 1, "issue": null, "issue_count": 0, "fix": null, "action": "Image ka screenshot lekar photo bhejiye."}, "webp|whatsapp_document": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "Image ka screenshot lekar photo bhejiye."}, "webp|whatsapp_photo": {"risk": "not enough data", "files": 1, "problems": 1, "average": 3.0, "timed": 1, "issue": null, "issue_count": 0, "fix": null, "action": "Image ka screenshot lekar photo bhejiye."}, "webp|pen_drive": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "Image ka screenshot lekar photo bhejiye."}, "webp|other": {"risk": "not enough data", "files": 0, "problems": 0, "average": null, "timed": 0, "issue": null, "issue_count": 0, "fix": null, "action": "Image ka screenshot lekar photo bhejiye."}}, "replies": [["Locked PDF", "Namaste ji, yeh PDF password se lock hai, isliye print nahi ho rahi. PDF kholkar password daaliye, phir Print > Save as PDF karke nayi file bhej dijiye. Password chat mein mat bhejiye. Na ho paaye to counter par madad kar denge."], ["Blurry WhatsApp photo", "Namaste ji, photo WhatsApp par compress ho gayi hai, print saaf nahi aayega. Attach > Document se wahi photo dobara bhej dijiye. iPhone ho to photo bhejte waqt HD select kar lijiye."], ["Word file (DOCX)", "Namaste ji, Word file yahan khulne par setting hil jaati hai. Please File > Save as PDF karke PDF bhej dijiye, usme setting same rehti hai."], ["iPhone photo (HEIC)", "Namaste ji, yeh iPhone ki HEIC photo hai, yahan nahi khul rahi. Isko JPG banakar bhej dijiye, ya normal photo ki tarah HD mein bhejiye."], ["WEBP image", "Namaste ji, yeh image WEBP format mein hai, yahan nahi khul rahi. Iska screenshot lekar photo bhej dijiye."], ["Screenshot with dark border", "Namaste ji, screenshot mein kaale border aa rahe hain. Photo ko crop karke dobara bhej dijiye, print saaf aayega."]], "odd": [[9, "heic sent as whatsapp_photo; WhatsApp normally makes it JPG, so the channel may be wrong"], [18, "webp sent as whatsapp_photo; WhatsApp normally makes it JPG, so the channel may be wrong"]], "skipped": [[21, "fix_minutes '~3' is not a number"]], "live": false}</script>
+<script>
+let D = JSON.parse(document.getElementById('data').textContent);
+const LIVE = D.live, $ = id => document.getElementById(id);
+const NAMES = {whatsapp_document:'WhatsApp document', whatsapp_photo:'WhatsApp photo', pen_drive:'Pen drive', other:'Other',
+  none:'No problem', password:'Password locked', layout_moved:'Layout moved', blurry:'Blurry', wont_open:'Will not open',
+  seen:'I watched it', operator_told:'Operator told me'};
+const name = key => NAMES[key] || key;
+const min = n => n == null ? 'not known' : n.toFixed(1) + ' min';
+let picked = D.types.includes('pdf') ? 'pdf' : D.types[0];
+
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+function toast(text) { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').hidden = true, 2500); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = el('textarea', text); document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); if (!ok) return toast('Could not copy. Hold the text to copy it.'); }
+  toast('Copied');
+}
+function sendButtons(text) {
+  const row = el('div', null, 'row'), c = el('button', 'Copy', 'main'), w = el('a', 'WhatsApp', 'btn');
+  c.type = 'button'; c.onclick = () => copy(text);
+  w.href = 'https://wa.me/?text=' + encodeURIComponent(text); w.target = '_blank'; w.rel = 'noopener';
+  row.append(c, w); return row;
+}
+function options(select, keys, first) { select.replaceChildren(...(first ? [new Option(first, '')] : []), ...keys.map(k => new Option(name(k), k))); }
+
+function showCheck() {
+  $('types').replaceChildren(...D.types.map(t => { const b = el('button', t); b.type = 'button'; b.setAttribute('aria-pressed', t === picked); b.onclick = () => { picked = t; showCheck(); [...$('types').children].find(x => x.textContent === t).focus(); }; return b; }));
+  const c = D.checks[picked + '|' + $('channel').value], box = $('result'), few = c.files < D.min_rows;
+  box.replaceChildren(el('p', few ? 'Not enough data yet' : c.risk[0] + c.risk.slice(1).toLowerCase() + ' risk', 'risk ' + (few ? '' : c.risk)));
+  box.append(el('p', `${c.problems} of ${c.files} files had a problem` + (few ? `. It needs at least ${D.min_rows} files to judge.` : ''), 'soft'));
+  if (c.issue) box.append(el('p', `Usual problem: ${name(c.issue)}. Average fix: ${min(c.average)}.`), el('p', 'Fix: ' + c.fix, 'soft'));
+  if (!few && !c.problems) { box.append(el('p', 'No problem recorded. Print as usual.')); return; }
+  box.append(el('p', few ? 'General tip for the customer' : 'Tell the customer', 'soft'), el('p', c.action, 'say'), sendButtons(c.action));
+}
+function showReplies() {
+  $('replyList').replaceChildren(...D.replies.map(([title, text]) => { const c = el('div', null, 'card'); c.append(el('h3', title), el('p', text), sendButtons(text)); return c; }));
+}
+function list(title, items, empty) {
+  const c = el('div', null, 'card'), ul = el('ul'); c.append(el('h3', title));
+  ul.append(...(items.length ? items : [empty]).map(t => el('li', t))); c.append(ul); return c;
+}
+function showReport() {
+  const b = $('reportBody'), top = Math.max(1, ...D.lost.map(x => x.minutes)), c = el('div', null, 'card');
+  c.append(el('h3', 'Minutes lost'));
+  for (const x of D.lost) {
+    const p = el('div', null, 'pair'), t = el('div', null, 'track'), f = el('div');
+    p.append(el('span', `${x.type.toUpperCase()}: ${name(x.issue).toLowerCase()}`), el('strong', min(x.minutes)));
+    f.style.width = 100 * x.minutes / top + '%'; t.append(f);
+    c.append(p, el('div', `${x.files} file${x.files === 1 ? '' : 's'}` + (x.unknown ? `, ${x.unknown} with time not known` : ''), 'soft'), t);
+  }
+  if (!D.lost.length) c.append(el('p', 'No problems recorded yet.'));
+  const told = Object.entries(D.counts).map(([k, n]) => `${name(k)}: ${n}`);
+  b.replaceChildren(el('h2', `Report from ${D.used} files`), c,
+    list('By how it was sent', D.channels.filter(x => x.files).map(x => `${name(x.channel)}: ${x.problems} of ${x.files} had a problem, ${min(x.minutes)}`), 'No files yet'),
+    list('Where the data came from', told, 'No files yet'),
+    list('Rows worth checking', D.odd.map(([l, r]) => `Line ${l}: ${r}`), 'None'),
+    list('Rows skipped', D.skipped.map(([l, r]) => `Line ${l}: ${r}`), 'None'));
+}
+function showAll() { showCheck(); showReplies(); showReport(); $('typeList').replaceChildren(...D.types.map(t => new Option(t))); }
+
+const TABS = [['check', 'Check'], ['replies', 'Messages'], ...(LIVE ? [['record', 'Record']] : []), ['report', 'Report']];
+function open(id) {
+  TABS.forEach(([t], i) => { $(t).hidden = t !== id; const b = document.querySelector('nav').children[i]; b.setAttribute('aria-pressed', t === id); });
+  scrollTo(0, 0);
+}
+document.querySelector('nav').append(...TABS.map(([id, text]) => { const b = el('button', text); b.type = 'button'; b.onclick = () => open(id); return b; }));
+
+const channels = D.channels.map(c => c.channel);
+options($('channel'), channels, 'Any way'); $('channel').onchange = showCheck;
+options($('f_channel'), channels); options($('f_issue'), D.issues); options($('f_how'), D.recorded);
+
+let started = 0, tick;
+$('timer').onclick = () => {
+  if (started) {
+    const m = (Date.now() - started) / 60000; $('f_min').value = m.toFixed(1); clearInterval(tick); started = 0; $('timer').textContent = 'Start timer';
+  } else {
+    started = Date.now(); $('clock').textContent = '0:00'; $('timer').textContent = 'Stop timer';
+    tick = setInterval(() => { const s = Math.floor((Date.now() - started) / 1000); $('clock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 250);
+  }
+};
+$('form').onsubmit = async e => {
+  e.preventDefault(); $('formError').textContent = '';
+  if (started) { $('formError').textContent = 'Stop the timer first.'; return; }
+  try {
+    const r = await fetch('/add', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.fromEntries(new FormData(e.target)))});
+    const out = await r.json();
+    if (!r.ok) { $('formError').textContent = 'Not saved: ' + out.error; return; }
+    D = out; e.target.reset(); $('clock').textContent = '0:00'; showAll(); toast('Saved to data.csv');
+  } catch { $('formError').textContent = 'Not saved. Check that app.py is still running.'; }
+};
+showAll(); open('check');
+</script>
+</body>
+</html>
