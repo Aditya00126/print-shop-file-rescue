@@ -1,0 +1,25 @@
+date,time,channel,file_type,issue,fix_minutes,how_fixed,how_recorded,note
+2026-12-29,18:58,whatsapp_document,pdf,none,0,printed directly,seen,two-page form PDF; quick counter print
+2026-12-29,19:00,whatsapp_photo,jpg,none,0,printed directly,seen,passport size photo sheet; printed fine
+2026-12-29,19:04,whatsapp_document,pdf,none,0,printed directly,operator_told,train e-ticket PDF; printed fine
+2026-12-29,19:08,whatsapp_photo,jpg,blurry,3,asked for Document copy,operator_told,ID card photo compressed on WhatsApp
+2026-12-29,19:13,pen_drive,docx,layout_moved,4,exported to PDF before print,operator_told,resume margins shifted on shop PC
+2026-12-29,19:17,whatsapp_document,pdf,none,0,printed directly,operator_told,electricity bill PDF; printed fine
+2026-12-29,19:21,whatsapp_document,pdf,password,5,customer entered DOB password,operator_told,e-KYC PDF locked; unlocked at counter
+2026-12-29,19:26,whatsapp_photo,heic,wont_open,4.5,converted to JPG on phone,operator_told,iPhone photo did not open on Windows
+2026-12-29,19:31,whatsapp_document,pdf,none,0,printed directly,operator_told,school circular PDF; printed fine
+2026-12-29,19:35,pen_drive,pdf,none,0,printed directly,operator_told,college assignment PDF; 12 pages
+2026-12-29,19:39,whatsapp_document,pdf,password,3.5,customer typed password on PC,operator_told,credit card statement PDF locked
+2026-12-29,19:43,whatsapp_document,pdf,none,0,printed directly,operator_told,admit card PDF; printed fine
+2026-12-29,19:47,whatsapp_photo,png,other,2.5,cropped dark border before print,operator_told,phone screenshot had black margins
+2026-12-29,19:51,whatsapp_document,pdf,none,0,printed directly,operator_told,rent agreement draft; printed fine
+2026-12-29,19:55,whatsapp_document,pdf,password,4,asked customer to unlock,operator_told,bank statement; paused for milk buyer
+2026-12-29,20:00,pen_drive,docx,none,0,printed directly,operator_told,simple cover letter; no formatting drift
+2026-12-29,20:04,whatsapp_photo,webp,wont_open,3,saved as JPG via browser,operator_told,downloaded webp image failed in viewer
+2026-12-29,20:08,whatsapp_document,docx,layout_moved,,re-saved as PDF,operator_told,exact minutes forgotten
+2026-12-29,20:11,whatsapp_document,pdf,none,0,printed directly,operator_told,exam fee receipt; printed fine
+2026-12-29,20:14,whatsapp_photo,jpg,blurry,~3,asked for Document copy,operator_told,rough time guess
+2026-12-29,20:18,whatsapp_document,pdf,password,3,unlocked and saved new PDF,operator_told,insurance policy PDF locked
+2026-12-29,20:22,other,pdf,none,0,printed directly,operator_told,sent via email; flight boarding pass
+2026-12-29,20:26,whatsapp_document,docx,layout_moved,5,fixed page break and saved PDF,operator_told,table split across two pages
+2026-12-29,20:30,whatsapp_photo,jpg,blurry,2,asked customer to retake photo,operator_told,dim photo of handwritten application
